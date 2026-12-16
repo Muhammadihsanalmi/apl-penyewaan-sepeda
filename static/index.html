@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bike Sharing Telemetry | Kelompok 10</title>
+  <link rel="stylesheet" href="/static/styles.css?v=2" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">K10</span>
+          <div>
+            <span class="brand-name">Bike Sharing Telemetry</span>
+            <span class="brand-sub">Kelompok 10: Laura &amp; M Ihsan Almi</span>
+          </div>
+        </div>
+
+        <nav class="tab-nav" role="tablist" aria-label="Tampilan utama">
+          <button type="button" class="tab-btn is-active" role="tab" id="tab-prediksi" aria-selected="true" aria-controls="panel-prediksi" data-tab="prediksi">
+            Prediksi
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-evaluasi" aria-selected="false" aria-controls="panel-evaluasi" data-tab="evaluasi">
+            Evaluasi Model
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-pola" aria-selected="false" aria-controls="panel-pola" data-tab="pola">
+            Pola Per Jam
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section class="header-band">
+        <div class="title-group">
+          <h1>Prediksi Permintaan Sepeda</h1>
+          <p class="subtitle">Simulasi inferensi real-time berbasis 14 fitur waktu dan cuaca dari dataset <code>hour.csv</code>.</p>
+        </div>
+        <div id="overview-strip" class="kpi-strip" aria-live="polite">
+          <div class="loading-box">Memuat ringkasan model...</div>
+        </div>
+      </section>
+
+      <section id="panel-prediksi" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-prediksi">
+        <div class="predict-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>Parameter Input</h2>
+              <div class="preset-group" role="group" aria-label="Skenario cepat">
+                <button type="button" class="preset-btn" data-preset="commute">Jam Sibuk Pagi</button>
+                <button type="button" class="preset-btn" data-preset="weekend">Akhir Pekan Cerah</button>
+                <button type="button" class="preset-btn" data-preset="rainy">Hujan Malam</button>
+              </div>
+            </div>
+
+            <form id="predict-form" novalidate>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="date">Tanggal</label>
+                  <input id="date" name="date" type="date" value="2012-06-15" required />
+                </div>
+
+                <div class="field">
+                  <label for="hr">Jam (00 - 23)</label>
+                  <select id="hr" name="hr"></select>
+                </div>
+
+                <div class="field field-span-2">
+                  <label for="weathersit">Kondisi Cuaca</label>
+                  <select id="weathersit" name="weathersit">
+                    <option value="1">1 - Cerah atau Berawan Ringan</option>
+                    <option value="2">2 - Berkabut atau Mendung</option>
+                    <option value="3">3 - Hujan Ringan atau Salju Ringan</option>
+                    <option value="4">4 - Hujan Lebat atau Badai</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="temp_c">Suhu Aktual (°C)</label>
+                  <input id="temp_c" name="temp_c" type="number" step="0.5" min="-10" max="45" value="26" required />
+                </div>
+
+                <div class="field">
+                  <label for="atemp_c">Suhu Terasa (°C)</label>
+                  <input id="atemp_c" name="atemp_c" type="number" step="0.5" min="-15" max="50" value="28" required />
+                </div>
+
+                <div class="field">
+                  <label for="humidity">Kelembaban (%)</label>
+                  <input id="humidity" name="humidity" type="number" step="1" min="0" max="100" value="55" required />
+                </div>
+
+                <div class="field">
+                  <label for="windspeed_kmh">Kecepatan Angin (km/h)</label>
+                  <input id="windspeed_kmh" name="windspeed_kmh" type="number" step="0.5" min="0" max="67" value="14" required />
+                </div>
+
+                <div class="field">
+                  <label for="holiday">Hari Libur Nasional</label>
+                  <select id="holiday" name="holiday">
+                    <option value="0">0 - Bukan Hari Libur</option>
+                    <option value="1">1 - Hari Libur</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="yr">Tahun Referensi Model</label>
+                  <select id="yr" name="yr">
+                    <option value="1">2012 (Tren Tinggi)</option>
+                    <option value="0">2011 (Tahun Awal)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="submit-btn" class="primary-btn">Jalankan Prediksi</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card result-card" aria-live="polite">
+            <div class="card-head">
+              <h2>Output Telemetri</h2>
+            </div>
+            <div id="result-body" class="result-empty">
+              <p class="state-title">Menunggu input prediksi</p>
+              <p class="state-desc">Pilih skenario cepat atau atur parameter lalu tekan Jalankan Prediksi.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-evaluasi" class="tab-panel" role="tabpanel" aria-labelledby="tab-evaluasi" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Perbandingan Performa 4 Model Regresi</h2>
+              <p class="panel-desc">Evaluasi kronologis pada 20% data uji terakhir dari dataset <code>hour.csv</code>.</p>
+            </div>
+          </div>
+          <div id="models-container" class="table-wrap">
+            <div class="loading-box">Memuat tabel evaluasi model...</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-pola" class="tab-panel" role="tabpanel" aria-labelledby="tab-pola" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Bagaimana rata-rata penyewaan per jam pada hari kerja dibanding akhir pekan?</h2>
+              <p class="panel-desc">Dihitung langsung dari 17.379 observasi pada <code>hour.csv</code>.</p>
+            </div>
+          </div>
+          <div id="chart-container" class="chart-wrap">
+            <div class="loading-box">Memuat grafik pola penyewaan per jam...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>UAS Big Data &amp; Machine Learning — Kelompok 10</span>
+        <span>Engine: FastAPI + HistGradient Boosting</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/app.js?v=2" defer></script>
+</body>
+</html>
